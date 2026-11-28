@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 from .ckf_install import (CHINESE, FONT, FONT_26097464, FONT_26097464_PROFILE,
-                          GUARDS, GUARDS_26097464, GUARDS_26138768, GUARDS_26151125, GUARDS_26198171, GUARDS_26299178, GUARDS_26350623, GUARDS_26356887, GUARDS_26415486, GUARDS_26509480, GUARDS_26624561, GUARDS_26706259, GUARDS_26775569, GUARDS_26839171, GUARDS_26954290, no_links, disjoint, valid_hash)
+                          GUARDS, GUARDS_26097464, GUARDS_26138768, GUARDS_26151125, GUARDS_26198171, GUARDS_26299178, GUARDS_26350623, GUARDS_26356887, GUARDS_26415486, GUARDS_26509480, GUARDS_26624561, GUARDS_26706259, GUARDS_26775569, GUARDS_26839171, GUARDS_26954290, GUARDS_26999301, no_links, disjoint, valid_hash)
 from .image_patch import get_source_profile
 from .ckf_partial_images import EvidenceRoot
 from .util import GlocError, file_hash, read_json, read_jsonl, require_new_output, write_json
@@ -123,9 +123,19 @@ UPDATE_26954290_ORIGINALS = dict(zip(UPDATE_26954290_TARGETS, (
     UPDATE_26775569_ORIGINALS[UPDATE_26775569_TARGETS[1]],
     UPDATE_26775569_ORIGINALS[UPDATE_26775569_TARGETS[2]],
     '9a7d10c2c88c0255eaad23b36ea276b55bdfb21cb232a31f4389dc144f111004')))
+FILE_LORE_FORMAT = 'ckf-distribution-v3'
+FILE_LORE_PATH = 'CyberKnights_Data/resources.assets'
+FILE_LORE_ORIGINAL = 'bfd6ccadd2def1cf2c6e3c087cfcb26de4647674ab1f13a0b3163510ae45bbad'
+FILE_LORE_26999301_ORIGINAL = 'c6dc4011f7a720d3fab99df189311754543bbeb2d40cb8f2e53bd59944d092bb'
+
+
+def file_lore_original(build: str) -> str | None:
+    return {'26954290': FILE_LORE_ORIGINAL, '26999301': FILE_LORE_26999301_ORIGINAL}.get(build)
+
+
 # Builds whose tutorial image streams are relocated from the released 25964281-rc1
 # evidence instead of reusing old bundle bytes; only that evidence lane permits this.
-RELOCATION_BUILDS = ('26097464', '26138768', '26151125', '26198171', '26299178', '26350623', '26356887', '26415486', '26509480', '26548517', '26624561', '26706259', '26775569', '26839171', '26954290')
+RELOCATION_BUILDS = ('26097464', '26138768', '26151125', '26198171', '26299178', '26350623', '26356887', '26415486', '26509480', '26548517', '26624561', '26706259', '26775569', '26839171', '26954290', '26999301')
 # Explicit update profiles.
 UPDATE_BUILDS = ('25889011', '25951469', '25964281', *RELOCATION_BUILDS)
 
@@ -154,7 +164,9 @@ def relocation_profile(build: str) -> dict | None:
             '26706259': {'game_version': '2.7.121', 'targets': UPDATE_26706259_TARGETS, 'guards': UPDATE_26706259_GUARDS, 'originals': UPDATE_26706259_ORIGINALS},
             '26775569': {'game_version': '2.7.123', 'targets': UPDATE_26775569_TARGETS, 'guards': UPDATE_26775569_GUARDS, 'originals': UPDATE_26775569_ORIGINALS},
             '26839171': {'game_version': '2.7.127', 'targets': UPDATE_26839171_TARGETS, 'guards': UPDATE_26839171_GUARDS, 'originals': UPDATE_26839171_ORIGINALS},
-            '26954290': {'game_version': '3.0.13', 'targets': UPDATE_26954290_TARGETS, 'guards': UPDATE_26954290_GUARDS, 'originals': UPDATE_26954290_ORIGINALS}}.get(build)
+            '26954290': {'game_version': '3.0.13', 'targets': UPDATE_26954290_TARGETS, 'guards': UPDATE_26954290_GUARDS, 'originals': UPDATE_26954290_ORIGINALS},
+            '26999301': {'game_version': '3.0.15', 'targets': UPDATE_26954290_TARGETS,
+                         'guards': GUARDS_26999301, 'originals': UPDATE_26954290_ORIGINALS}}.get(build)
 
 
 def update_profile(build: str) -> tuple[tuple[str, ...], dict[str, str]] | None:
@@ -176,7 +188,8 @@ def update_profile(build: str) -> tuple[tuple[str, ...], dict[str, str]] | None:
             '26706259': (UPDATE_26706259_TARGETS, UPDATE_26706259_GUARDS),
             '26775569': (UPDATE_26775569_TARGETS, UPDATE_26775569_GUARDS),
             '26839171': (UPDATE_26839171_TARGETS, UPDATE_26839171_GUARDS),
-            '26954290': (UPDATE_26954290_TARGETS, UPDATE_26954290_GUARDS)}.get(build)
+            '26954290': (UPDATE_26954290_TARGETS, UPDATE_26954290_GUARDS),
+            '26999301': (UPDATE_26954290_TARGETS, GUARDS_26999301)}.get(build)
 IMAGE_TARGETS = (
     'CyberKnights_Data/StreamingAssets/aa/StandaloneWindows64/672fb9a7811edcdde218dc5de379c935.bundle',
     'CyberKnights_Data/StreamingAssets/aa/StandaloneWindows64/b50ba8b5464ec4de8ea55b111bbad63a.bundle')
@@ -477,6 +490,9 @@ def build_package(*, stages: list[Path], original: Path, templates: Path,
         # Historical four-file packages keep accepting their caller-supplied build.
         # Image stages always require one of the explicit profiles below.
         accepted_stage_targets = set(base_targets)
+    lore_original = file_lore_original(build)
+    if lore_original and revision > 0:
+        accepted_stage_targets.add(FILE_LORE_PATH)
     for stage in stages:
         m = read_json(no_links(stage/'manifest.json'))
         if m.get('format') not in ('ckf-local-stage-v1','ckf-local-asset-overlay-v1'):
@@ -484,6 +500,9 @@ def build_package(*, stages: list[Path], original: Path, templates: Path,
         stage_paths = [row.get('path') for row in m.get('files', []) if isinstance(row, dict)]
         if len(stage_paths) != len(m.get('files', [])):
             raise GlocError('Invalid source stage entries')
+        if FILE_LORE_PATH in stage_paths and (stage_paths != [FILE_LORE_PATH] or
+                                               m['format'] != 'ckf-local-asset-overlay-v1'):
+            raise GlocError('File lore requires a separate resources asset stage')
         all_image_targets = set(IMAGE_TARGETS) | set(CURRENT_IMAGE_TARGETS)
         for relocated in RELOCATION_BUILDS:
             all_image_targets |= set(get_source_profile(relocated))
@@ -505,11 +524,15 @@ def build_package(*, stages: list[Path], original: Path, templates: Path,
                 raise GlocError('Inconsistent guards')
             guards[guard['path']] = guard['sha256']
     current_v2_targets = base_targets + (tuple(get_source_profile(build)) if profile else CURRENT_IMAGE_TARGETS)
-    paths = base_targets if set(rows) == set(base_targets) else (
-        V2_TARGETS if set(rows) == set(V2_TARGETS) else
-        current_v2_targets if set(rows) == set(current_v2_targets) else None)
+    lore = FILE_LORE_PATH in rows
+    core_rows = rows.keys() - {FILE_LORE_PATH}
+    paths = base_targets if core_rows == set(base_targets) else (
+        V2_TARGETS if core_rows == set(V2_TARGETS) else
+        current_v2_targets if core_rows == set(current_v2_targets) else None)
     if paths is None or set(guards) != set(GUARDS):
         raise GlocError('Patch requires exactly four or six fixed files and two guards')
+    if lore and (paths != current_v2_targets or rows[FILE_LORE_PATH][0].get('before') != lore_original):
+        raise GlocError('File lore requires its pinned resources asset and full image package')
     if profile and guards != profile[1]:
         raise GlocError(f'{build} stage requires its pinned build and guards')
     relocation = relocation_profile(build)
@@ -542,7 +565,8 @@ def build_package(*, stages: list[Path], original: Path, templates: Path,
             raise GlocError('Current image stage requires its pinned build and guards')
         if allow_partial_images:
             from .ckf_partial_images import validate_partial_images
-            image_summary = validate_partial_images(image_stage, rows, build=build, mapping=legacy_evidence)
+            image_summary = validate_partial_images(image_stage, {path: rows[path] for path in paths},
+                                                    build=build, mapping=legacy_evidence)
         else:
             if profile:
                 raise GlocError(f'{build} images require explicit partial-image authorization')
@@ -552,7 +576,7 @@ def build_package(*, stages: list[Path], original: Path, templates: Path,
     package = work/'cyberknights-ko'
     (package/'payload').mkdir(parents=True)
     entries = []
-    for i,rel in enumerate(paths):
+    for i,rel in enumerate((*paths, FILE_LORE_PATH) if lore else paths):
         row, source = rows[rel]
         if no_links(original/rel).stat().st_size > LIMIT or source.stat().st_size > LIMIT:
             raise GlocError('File too large')
@@ -567,7 +591,8 @@ def build_package(*, stages: list[Path], original: Path, templates: Path,
         entries.append({'path':rel,'before':row['before'],'after':row['after'],
             'before_size':len(before),'after_size':len(after),'payload':payload,
             'payload_sha256':hashlib.sha256(delta).hexdigest(),'payload_size':len(delta)})
-    manifest = {'format':'ckf-distribution-v1' if paths == base_targets else 'ckf-distribution-v2','steam_build':build,'revision':revision,
+    archive_format = FILE_LORE_FORMAT if lore else ('ckf-distribution-v1' if paths == base_targets else 'ckf-distribution-v2')
+    manifest = {'format':archive_format,'steam_build':build,'revision':revision,
         'patch_id':build+(f'-rc{revision}' if revision else ''),'game_version':game_version,
         'files':entries,'guards':[{'path':r,'sha256':h} for r,h in sorted(guards.items())],
         'human_language_approval':False,'full_game_qa':False,
@@ -578,6 +603,8 @@ def build_package(*, stages: list[Path], original: Path, templates: Path,
         manifest['scope'] = ('Korean locale, fonts, scene captions and PARTIAL tutorial/menu images; '
                              'untranslated image text remains; shared images appear in other languages; '
                              'existing saved names are not migrated')
+    if lore:
+        manifest['scope'] += '; file lore is patched in a shared resource asset'
     write_json(package/'manifest.json',manifest)
     allow = ('install.cmd','uninstall.cmd','verify.cmd','Patch.cs','README.txt')
     for relative in allow:
@@ -595,7 +622,10 @@ def build_package(*, stages: list[Path], original: Path, templates: Path,
                        (f"현재 빌드 이미지 게임 확인 {len(s['ingame_observed_ids'])}점; " if s.get('evidence_source_build') else
                         f"기존 동일 번들 게임 확인 {len(s['ingame_observed_ids'])}점; ")+
                        f"반영 이미지 중 {len(s['ingame_not_run_ids'])}점은 게임 화면 미확인.\n"
-                       '사람 언어 승인·전체 게임 QA·전체 이미지 완료 승인은 없습니다.\n\n'+content)
+                       '사람 언어 승인·전체 게임 QA·전체 이미지 완료 승인은 없습니다.\n\n'
+                       + ('루팅 파일 상세 로어를 추가했습니다. 다른 언어 설정에서도 이 로어가 표시될 수 있습니다.\n'
+                          '기존 패치가 설치되어 있으면 먼저 해당 버전의 uninstall.cmd로 복원하세요.\n\n'
+                          if lore else '')+content)
         content = content.replace('\n','\r\n')
         (package/relative).write_bytes(content.encode('utf-8'))
     (package/'FONT-LICENSE.txt').write_text(font_notice+'\n\n'+font_license.read_text(encoding='utf-8'),encoding='utf-8', newline='\n')
