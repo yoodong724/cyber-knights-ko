@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 from .ckf_install import (CHINESE, FONT, FONT_26097464, FONT_26097464_PROFILE,
-                          GUARDS, GUARDS_26097464, GUARDS_26138768, GUARDS_26151125, GUARDS_26198171, GUARDS_26299178, GUARDS_26350623, GUARDS_26356887, GUARDS_26415486, GUARDS_26509480, GUARDS_26624561, GUARDS_26706259, GUARDS_26775569, GUARDS_26839171, GUARDS_26954290, GUARDS_26999301, no_links, disjoint, valid_hash)
+                          GUARDS, GUARDS_26097464, GUARDS_26138768, GUARDS_26151125, GUARDS_26198171, GUARDS_26299178, GUARDS_26350623, GUARDS_26356887, GUARDS_26415486, GUARDS_26509480, GUARDS_26624561, GUARDS_26706259, GUARDS_26775569, GUARDS_26954290, GUARDS_26999301, GUARDS_27018064, no_links, disjoint, valid_hash)
 from .image_patch import get_source_profile
 from .ckf_partial_images import EvidenceRoot
 from .util import GlocError, file_hash, read_json, read_jsonl, require_new_output, write_json
@@ -110,10 +110,6 @@ UPDATE_26775569_ORIGINALS = dict(zip(UPDATE_26775569_TARGETS, (
     UPDATE_26706259_ORIGINALS[UPDATE_26706259_TARGETS[1]],
     'd86856784253510a521fd990bfb9020367145fb6a548008f9cacac618a870cc4',
     UPDATE_26706259_ORIGINALS[UPDATE_26706259_TARGETS[3]])))
-# 26839171 retains all six target originals byte-for-byte; English and catalog guards changed.
-UPDATE_26839171_TARGETS = UPDATE_26775569_TARGETS
-UPDATE_26839171_GUARDS = dict(GUARDS_26839171)
-UPDATE_26839171_ORIGINALS = dict(UPDATE_26775569_ORIGINALS)
 # 26954290 retains the main font and captions; fallback and tutorial image bundles moved.
 UPDATE_26954290_TARGETS = (*UPDATE_26775569_TARGETS[:3],
     'CyberKnights_Data/StreamingAssets/aa/StandaloneWindows64/3a276681132e7998b2e54989e3ec5ad7.bundle')
@@ -127,15 +123,22 @@ FILE_LORE_FORMAT = 'ckf-distribution-v3'
 FILE_LORE_PATH = 'CyberKnights_Data/resources.assets'
 FILE_LORE_ORIGINAL = 'bfd6ccadd2def1cf2c6e3c087cfcb26de4647674ab1f13a0b3163510ae45bbad'
 FILE_LORE_26999301_ORIGINAL = 'c6dc4011f7a720d3fab99df189311754543bbeb2d40cb8f2e53bd59944d092bb'
+FILE_LORE_27018064_ORIGINAL = '53d2e5b9842b4522a26dd6fa2b1fee9442aca58572849e9c5b2a78c848b1a5ce'
+UPDATE_27018064_ORIGINALS = {**UPDATE_26954290_ORIGINALS, CHINESE: 'eb79a37fddc3789f4c175810999595c0a3a775334638611b77217a3ae108c64d'}
 
 
 def file_lore_original(build: str) -> str | None:
-    return {'26954290': FILE_LORE_ORIGINAL, '26999301': FILE_LORE_26999301_ORIGINAL}.get(build)
+    return {'26954290': FILE_LORE_ORIGINAL, '26999301': FILE_LORE_26999301_ORIGINAL,
+            '27018064': FILE_LORE_27018064_ORIGINAL}.get(build)
+
+
+def file_lore_min_revision(build: str) -> int:
+    return 0 if build == '27018064' else 1
 
 
 # Builds whose tutorial image streams are relocated from the released 25964281-rc1
 # evidence instead of reusing old bundle bytes; only that evidence lane permits this.
-RELOCATION_BUILDS = ('26097464', '26138768', '26151125', '26198171', '26299178', '26350623', '26356887', '26415486', '26509480', '26548517', '26624561', '26706259', '26775569', '26839171', '26954290', '26999301')
+RELOCATION_BUILDS = ('26097464', '26138768', '26151125', '26198171', '26299178', '26350623', '26356887', '26415486', '26509480', '26548517', '26624561', '26706259', '26775569', '26954290', '26999301', '27018064')
 # Explicit update profiles.
 UPDATE_BUILDS = ('25889011', '25951469', '25964281', *RELOCATION_BUILDS)
 
@@ -163,10 +166,11 @@ def relocation_profile(build: str) -> dict | None:
             '26624561': {'game_version': '2.7.119', 'targets': UPDATE_26624561_TARGETS, 'guards': UPDATE_26624561_GUARDS, 'originals': UPDATE_26624561_ORIGINALS},
             '26706259': {'game_version': '2.7.121', 'targets': UPDATE_26706259_TARGETS, 'guards': UPDATE_26706259_GUARDS, 'originals': UPDATE_26706259_ORIGINALS},
             '26775569': {'game_version': '2.7.123', 'targets': UPDATE_26775569_TARGETS, 'guards': UPDATE_26775569_GUARDS, 'originals': UPDATE_26775569_ORIGINALS},
-            '26839171': {'game_version': '2.7.127', 'targets': UPDATE_26839171_TARGETS, 'guards': UPDATE_26839171_GUARDS, 'originals': UPDATE_26839171_ORIGINALS},
             '26954290': {'game_version': '3.0.13', 'targets': UPDATE_26954290_TARGETS, 'guards': UPDATE_26954290_GUARDS, 'originals': UPDATE_26954290_ORIGINALS},
             '26999301': {'game_version': '3.0.15', 'targets': UPDATE_26954290_TARGETS,
-                         'guards': GUARDS_26999301, 'originals': UPDATE_26954290_ORIGINALS}}.get(build)
+                         'guards': GUARDS_26999301, 'originals': UPDATE_26954290_ORIGINALS},
+            '27018064': {'game_version': '3.0.17', 'targets': UPDATE_26954290_TARGETS,
+                         'guards': GUARDS_27018064, 'originals': UPDATE_27018064_ORIGINALS}}.get(build)
 
 
 def update_profile(build: str) -> tuple[tuple[str, ...], dict[str, str]] | None:
@@ -187,9 +191,9 @@ def update_profile(build: str) -> tuple[tuple[str, ...], dict[str, str]] | None:
             '26624561': (UPDATE_26624561_TARGETS, UPDATE_26624561_GUARDS),
             '26706259': (UPDATE_26706259_TARGETS, UPDATE_26706259_GUARDS),
             '26775569': (UPDATE_26775569_TARGETS, UPDATE_26775569_GUARDS),
-            '26839171': (UPDATE_26839171_TARGETS, UPDATE_26839171_GUARDS),
             '26954290': (UPDATE_26954290_TARGETS, UPDATE_26954290_GUARDS),
-            '26999301': (UPDATE_26954290_TARGETS, GUARDS_26999301)}.get(build)
+            '26999301': (UPDATE_26954290_TARGETS, GUARDS_26999301),
+            '27018064': (UPDATE_26954290_TARGETS, GUARDS_27018064)}.get(build)
 IMAGE_TARGETS = (
     'CyberKnights_Data/StreamingAssets/aa/StandaloneWindows64/672fb9a7811edcdde218dc5de379c935.bundle',
     'CyberKnights_Data/StreamingAssets/aa/StandaloneWindows64/b50ba8b5464ec4de8ea55b111bbad63a.bundle')
@@ -491,7 +495,7 @@ def build_package(*, stages: list[Path], original: Path, templates: Path,
         # Image stages always require one of the explicit profiles below.
         accepted_stage_targets = set(base_targets)
     lore_original = file_lore_original(build)
-    if lore_original and revision > 0:
+    if lore_original and revision >= file_lore_min_revision(build):
         accepted_stage_targets.add(FILE_LORE_PATH)
     for stage in stages:
         m = read_json(no_links(stage/'manifest.json'))

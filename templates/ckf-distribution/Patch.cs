@@ -62,7 +62,7 @@ public static class CkfPatch {
     };
     // Builds whose reviewed image streams are relocated from the 25964281-rc1 evidence.
     static bool Relocated(string build) { return build=="26097464" || build=="26138768" || build=="26151125" || build=="26198171" || build=="26299178" || build=="26350623" || build=="26356887" || build=="26415486" || build=="26509480" || build=="26548517" || build=="26624561" || build=="26706259" || build=="26775569" || build=="26839171" || SharedImageLayout(build); }
-    static bool SharedImageLayout(string build) { return build=="26954290" || build=="26999301"; }
+    static bool SharedImageLayout(string build) { return build=="26954290" || build=="26999301" || build=="27018064"; }
     static readonly string[] RelocationIds = {
         "ckf-image:229f9cc082b71e3e35ac8493bc326831a23275e35f8250d1eab95d625da52204",
         "ckf-image:35f5cc5cc055b936df5ba6cf9ece3da2216d315325b57081b52e24b6e72d8805",
@@ -176,7 +176,7 @@ public static class CkfPatch {
         bool fileLore=format=="ckf-distribution-v3";
         Require(format=="ckf-distribution-v1" || format=="ckf-distribution-v2" || fileLore,"Unsupported manifest");
         string build=Text(root,"steam_build"); long revision=Number(root,"revision");
-        if(fileLore) Require(SharedImageLayout(build) && revision>0 && root.ContainsKey("image_status"),"Invalid file-lore profile");
+        if(fileLore) Require(SharedImageLayout(build) && (build=="27018064" || revision>0) && root.ContainsKey("image_status"),"Invalid file-lore profile");
         Require(Regex.IsMatch(build,"\\A[1-9][0-9]{0,19}\\z") && revision<=9999,"Invalid version");
         string id=build+(revision==0 ? "" : "-rc"+revision);
         Require(Text(root,"patch_id")==id,"Inconsistent version");
@@ -193,7 +193,7 @@ public static class CkfPatch {
         if(build=="26624561") Require(format=="ckf-distribution-v2" && Text(root,"game_version")=="2.7.119","26624561 requires its six-file image profile");
         if(build=="26706259") Require(format=="ckf-distribution-v2" && Text(root,"game_version")=="2.7.121","26706259 requires its six-file image profile");
         if(build=="26775569") Require(format=="ckf-distribution-v2" && Text(root,"game_version")=="2.7.123","26775569 requires its six-file image profile");
-        if(SharedImageLayout(build)) Require((format=="ckf-distribution-v2" || fileLore) && Text(root,"game_version")==(build=="26999301" ? "3.0.15" : "3.0.13"),build+" requires its image profile");
+        if(SharedImageLayout(build)) Require((format=="ckf-distribution-v2" || fileLore) && Text(root,"game_version")==(build=="27018064" ? "3.0.17" : build=="26999301" ? "3.0.15" : "3.0.13"),build+" requires its image profile");
         if(build=="26839171") Require(format=="ckf-distribution-v2" && Text(root,"game_version")=="2.7.127","26839171 requires its six-file image profile");
         string[] paths;
         if(format=="ckf-distribution-v1") {
@@ -417,12 +417,12 @@ public static class CkfPatch {
             Require(result.Files[1].After=="d23a95d170c98458973281a24c15b06b5e1065bdab6eda0d533880f2ee0730cc","Unverified 26775569 font result");
         }
         if(SharedImageLayout(build)) {
-            Require(result.Guards[Guards[0]]==(build=="26999301" ? "63afa4c35d897a004cd53efe0569f8d64f7ee346fe4cd0ab78c5bdfd71d59173" : "6ee76a7253aa4279927c95eb410bcb2c86d0e974c624cc0a06abb38acdbc28ac") &&
-                    result.Guards[Guards[1]]=="aef940285ad474f85b117fdc46650f98328a2b4ac4ee225bc76c37b634583880","Guard/build profile mismatch");
-            Require(result.Files[0].Before=="e3369e756814ff4430d9ba960ec0aec69b43c60580e14831a7f8e49b15a5e06b","Original target/build profile mismatch");
+            Require(result.Guards[Guards[0]]==(build=="27018064" ? "b6694835dd9522665d739b0784ba8b996bf13ef17586c373811de2fbd1ddc4e8" : build=="26999301" ? "63afa4c35d897a004cd53efe0569f8d64f7ee346fe4cd0ab78c5bdfd71d59173" : "6ee76a7253aa4279927c95eb410bcb2c86d0e974c624cc0a06abb38acdbc28ac") &&
+                    result.Guards[Guards[1]]==(build=="27018064" ? "f2eebabeaf8a7fa6f7f85a05551b55dfb525db6d6f18583ac9aafa7a9fb758a7" : "aef940285ad474f85b117fdc46650f98328a2b4ac4ee225bc76c37b634583880"),"Guard/build profile mismatch");
+            Require(result.Files[0].Before==(build=="27018064" ? "eb79a37fddc3789f4c175810999595c0a3a775334638611b77217a3ae108c64d" : "e3369e756814ff4430d9ba960ec0aec69b43c60580e14831a7f8e49b15a5e06b"),"Original target/build profile mismatch");
             for(int i=1;i<6;i++) Require(result.Files[i].Before==(i==2 ? "d86856784253510a521fd990bfb9020367145fb6a548008f9cacac618a870cc4" : i==3 ? "9a7d10c2c88c0255eaad23b36ea276b55bdfb21cb232a31f4389dc144f111004" : i==4 ? "cc5b249952ac59a660a2088c578b860ff7ae1c5f20bd6f34eeef401da5b4cfaf" : i==5 ? "432bd433ce72ac78819cf6c421b9befd75df4ce6de2c76610df9de4881433e2d" : Originals26299178[i]),"Original target/build profile mismatch");
             Require(result.Files[1].After=="d23a95d170c98458973281a24c15b06b5e1065bdab6eda0d533880f2ee0730cc","Unverified "+build+" font result");
-            if(fileLore) Require(result.Files[6].Before==(build=="26999301" ? "c6dc4011f7a720d3fab99df189311754543bbeb2d40cb8f2e53bd59944d092bb" : "bfd6ccadd2def1cf2c6e3c087cfcb26de4647674ab1f13a0b3163510ae45bbad"),"Original resources asset profile mismatch");
+            if(fileLore) Require(result.Files[6].Before==(build=="27018064" ? "53d2e5b9842b4522a26dd6fa2b1fee9442aca58572849e9c5b2a78c848b1a5ce" : build=="26999301" ? "c6dc4011f7a720d3fab99df189311754543bbeb2d40cb8f2e53bd59944d092bb" : "bfd6ccadd2def1cf2c6e3c087cfcb26de4647674ab1f13a0b3163510ae45bbad"),"Original resources asset profile mismatch");
         }
         if(build=="26839171") {
             Require(result.Guards[Guards[0]]=="1b132b2899016d336efc38a8904fedcd7937f7c712ac9585544acd5830201a05" &&
@@ -466,10 +466,26 @@ public static class CkfPatch {
     static void Check(string path,string expected) { Require(Hash(path)==expected,"Hash mismatch; no overwrite: "+path); }
     static void Idle() { Require(Process.GetProcessesByName("CyberKnights").Length==0,"Close CyberKnights before patching."); }
     static void CheckGuards(string game,Manifest m) { foreach(var pair in m.Guards) Check(At(game,pair.Key),pair.Value); }
+    static bool IsTransientReplaceError(IOException e) {
+        int hr = Marshal.GetHRForException(e);
+        if((hr & ~0xFFFF) != unchecked((int)0x80070000)) return false;
+        int code = hr & 0xFFFF;
+        return code == 32 || code == 33 || code == 1175;
+    }
+    static void ReplaceFileTransient(string source,string target,string displaced,bool checkIdle) {
+        for(int attempt=1;;attempt++) {
+            if(checkIdle) Idle();
+            try { File.Replace(source,target,displaced); return; }
+            catch(IOException e) {
+                if(attempt>=10 || !IsTransientReplaceError(e) || !File.Exists(source) || (displaced!=null && File.Exists(displaced))) throw;
+                System.Threading.Thread.Sleep(50*attempt);
+            }
+        }
+    }
     static void AtomicText(string path,string value) {
         Safe(path); string temp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
         try { File.WriteAllText(temp,value,new UTF8Encoding(false));
-            if(File.Exists(path)) File.Replace(temp,path,null); else File.Move(temp,path);
+            if(File.Exists(path)) ReplaceFileTransient(temp,path,null,false); else File.Move(temp,path);
         } finally { if(File.Exists(temp)) File.Delete(temp); }
     }
     static void CopyNew(string source,string destination,string expected) {
@@ -525,7 +541,7 @@ public static class CkfPatch {
     static void ReplaceChecked(string source,string target,string backup,string before,string after) {
         Idle(); Check(target,before);
         string displaced=At(backup,"displaced-"+Guid.NewGuid().ToString("N")+".bin");
-        File.Replace(source,target,displaced);
+        ReplaceFileTransient(source,target,displaced,true);
         if(Hash(displaced)!=before || Hash(target)!=after) {
             AtomicText(At(backup,"state.txt"),"CONFLICT");
             throw new Conflict("Concurrent file change. No automatic overwrite. Preserved file: "+displaced);
