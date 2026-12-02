@@ -1,8 +1,8 @@
 # Cyber Knights: Flashpoint 한글패치
 
-Steam Windows 빌드 **27018064** · 게임 **3.0.17**
+Steam Windows 빌드 **27096291** · 게임 **3.0.19**
 
-[한글패치 ZIP과 체크섬](https://github.com/yoodong724/cyber-knights-ko/releases/tag/27018064)
+[한글패치 ZIP과 체크섬](https://github.com/yoodong724/cyber-knights-ko/releases/tag/27096291)
 
 1. 게임을 종료하고 기존 패치가 있다면 해당 버전의 `uninstall.cmd`로 제거합니다.
 2. ZIP의 `cyberknights-ko` 폴더를 `CyberKnights.exe` 옆에 풀고 `install.cmd`를 실행합니다.

@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 from .ckf_install import (CHINESE, FONT, FONT_26097464, FONT_26097464_PROFILE,
-                          GUARDS, GUARDS_26097464, GUARDS_26138768, GUARDS_26151125, GUARDS_26198171, GUARDS_26299178, GUARDS_26350623, GUARDS_26356887, GUARDS_26415486, GUARDS_26509480, GUARDS_26624561, GUARDS_26706259, GUARDS_26775569, GUARDS_26954290, GUARDS_26999301, GUARDS_27018064, no_links, disjoint, valid_hash)
+                          GUARDS, GUARDS_26097464, GUARDS_26138768, GUARDS_26151125, GUARDS_26198171, GUARDS_26299178, GUARDS_26350623, GUARDS_26356887, GUARDS_26415486, GUARDS_26509480, GUARDS_26624561, GUARDS_26706259, GUARDS_26775569, GUARDS_26954290, GUARDS_26999301, GUARDS_27018064, GUARDS_27096291, no_links, disjoint, valid_hash)
 from .image_patch import get_source_profile
 from .ckf_partial_images import EvidenceRoot
 from .util import GlocError, file_hash, read_json, read_jsonl, require_new_output, write_json
@@ -124,21 +124,36 @@ FILE_LORE_PATH = 'CyberKnights_Data/resources.assets'
 FILE_LORE_ORIGINAL = 'bfd6ccadd2def1cf2c6e3c087cfcb26de4647674ab1f13a0b3163510ae45bbad'
 FILE_LORE_26999301_ORIGINAL = 'c6dc4011f7a720d3fab99df189311754543bbeb2d40cb8f2e53bd59944d092bb'
 FILE_LORE_27018064_ORIGINAL = '53d2e5b9842b4522a26dd6fa2b1fee9442aca58572849e9c5b2a78c848b1a5ce'
+FILE_LORE_27096291_ORIGINAL = '933d7b9ca859b5ebd865f53edffdb5940c935ab5359666c9721f726f51ab557c'
 UPDATE_27018064_ORIGINALS = {**UPDATE_26954290_ORIGINALS, CHINESE: 'eb79a37fddc3789f4c175810999595c0a3a775334638611b77217a3ae108c64d'}
+# 27096291 retains main font and both image bundles; zh-CN, caption, fallback and resources.assets changed/moved.
+UPDATE_27096291_TARGETS = (
+    CHINESE,
+    FONT_26097464,
+    'CyberKnights_Data/StreamingAssets/aa/StandaloneWindows64/e9e2f54c5055ef4617353a1d333f77f9.bundle',
+    'CyberKnights_Data/StreamingAssets/aa/StandaloneWindows64/79ae11948adaf250802a6123922faa44.bundle',
+)
+UPDATE_27096291_ORIGINALS = dict(zip(UPDATE_27096291_TARGETS, (
+    'b370b670ae3179848df2f6185973d1fbca9024fcbc2fbb1a03e6a0c3314c331f',
+    FONT_26097464_PROFILE['original'],
+    'd85dde83fcc8b6182207a206efc4ec1232ae5a64fd168f131e73ec31449b70f8',
+    '53e4196f5a260755e9800084847747dff4481b759128ea1274d13e118e299170',
+)))
 
 
 def file_lore_original(build: str) -> str | None:
     return {'26954290': FILE_LORE_ORIGINAL, '26999301': FILE_LORE_26999301_ORIGINAL,
-            '27018064': FILE_LORE_27018064_ORIGINAL}.get(build)
+            '27018064': FILE_LORE_27018064_ORIGINAL,
+            '27096291': FILE_LORE_27096291_ORIGINAL}.get(build)
 
 
 def file_lore_min_revision(build: str) -> int:
-    return 0 if build == '27018064' else 1
+    return 0 if build in ('27018064', '27096291') else 1
 
 
 # Builds whose tutorial image streams are relocated from the released 25964281-rc1
 # evidence instead of reusing old bundle bytes; only that evidence lane permits this.
-RELOCATION_BUILDS = ('26097464', '26138768', '26151125', '26198171', '26299178', '26350623', '26356887', '26415486', '26509480', '26548517', '26624561', '26706259', '26775569', '26954290', '26999301', '27018064')
+RELOCATION_BUILDS = ('26097464', '26138768', '26151125', '26198171', '26299178', '26350623', '26356887', '26415486', '26509480', '26548517', '26624561', '26706259', '26775569', '26954290', '26999301', '27018064', '27096291')
 # Explicit update profiles.
 UPDATE_BUILDS = ('25889011', '25951469', '25964281', *RELOCATION_BUILDS)
 
@@ -170,7 +185,9 @@ def relocation_profile(build: str) -> dict | None:
             '26999301': {'game_version': '3.0.15', 'targets': UPDATE_26954290_TARGETS,
                          'guards': GUARDS_26999301, 'originals': UPDATE_26954290_ORIGINALS},
             '27018064': {'game_version': '3.0.17', 'targets': UPDATE_26954290_TARGETS,
-                         'guards': GUARDS_27018064, 'originals': UPDATE_27018064_ORIGINALS}}.get(build)
+                         'guards': GUARDS_27018064, 'originals': UPDATE_27018064_ORIGINALS},
+            '27096291': {'game_version': '3.0.19', 'targets': UPDATE_27096291_TARGETS,
+                         'guards': GUARDS_27096291, 'originals': UPDATE_27096291_ORIGINALS}}.get(build)
 
 
 def update_profile(build: str) -> tuple[tuple[str, ...], dict[str, str]] | None:
@@ -193,7 +210,8 @@ def update_profile(build: str) -> tuple[tuple[str, ...], dict[str, str]] | None:
             '26775569': (UPDATE_26775569_TARGETS, UPDATE_26775569_GUARDS),
             '26954290': (UPDATE_26954290_TARGETS, UPDATE_26954290_GUARDS),
             '26999301': (UPDATE_26954290_TARGETS, GUARDS_26999301),
-            '27018064': (UPDATE_26954290_TARGETS, GUARDS_27018064)}.get(build)
+            '27018064': (UPDATE_26954290_TARGETS, GUARDS_27018064),
+            '27096291': (UPDATE_27096291_TARGETS, GUARDS_27096291)}.get(build)
 IMAGE_TARGETS = (
     'CyberKnights_Data/StreamingAssets/aa/StandaloneWindows64/672fb9a7811edcdde218dc5de379c935.bundle',
     'CyberKnights_Data/StreamingAssets/aa/StandaloneWindows64/b50ba8b5464ec4de8ea55b111bbad63a.bundle')
