@@ -27,8 +27,19 @@ _ID = re.compile(r"ckf-image:[0-9a-f]{64}\Z")
 _REGION = re.compile(r"ckf-image:[0-9a-f]{64}:region:[1-9][0-9]*\Z")
 _TARGETS = tuple(get_source_profile(_BUILD))
 RELOCATION_ARCHIVE_SHA256 = "4833ae1876c9572100815df8045948eba80717182f4b894ba332fcbaad96983f"
+# Builds where Discord_Banner's source texture itself changed (e.g. 27212653 green border / 9,300+ Players)
+# and was re-rendered with the same pilot-style-v1 edit rects and reviewed Korean strings.
+_UPDATED_BANNER_BY_BUILD = {
+    "27212653": {
+        "source_stream_sha256": "06c84e5b8d0576b10ffd66bab3c8170c468eef0e8398ab99ce6d16ca32ff356b",
+        "source_decoded_pixels_sha256": "4ece456d851da42ef88044989be63137f245bf8c9b972d5e1b37d1c7a8f8bed0",
+        "edited_stream_sha256": "318d1f4da744cb96d3cf8abcb2ece254cf7338f9dbf8101019e9885068a28dbd",
+        "decoded_pixels_sha256": "93187fb0ac08ef10927fea28e86029c47e27bd89bf0744ac812b4d2621b478bb",
+    },
+}
 # Exact preservation accounting of the two current image bundles per relocation build.
 RELOCATION_COUNTS = {
+    "27212653": {"selected_texture_streams": 16, "total_objects": 5996, "total_texture_streams": 1955, "unchanged_nonselected_texture_streams": 1939, "unchanged_objects": 5996},
     "27096291": {"selected_texture_streams": 16, "total_objects": 5996, "total_texture_streams": 1955, "unchanged_nonselected_texture_streams": 1939, "unchanged_objects": 5996},
     "27018064": {"selected_texture_streams": 16, "total_objects": 5996, "total_texture_streams": 1955, "unchanged_nonselected_texture_streams": 1939, "unchanged_objects": 5996},
     "26999301": {"selected_texture_streams": 16, "total_objects": 5996, "total_texture_streams": 1955, "unchanged_nonselected_texture_streams": 1939, "unchanged_objects": 5996},
@@ -600,7 +611,7 @@ def _validate_relocated_partial_images(stage: Path, rows: dict, build: str, mapp
     # Earlier relocation builds kept the entire banner bundle byte-identical.
     # 26198171 repacked that bundle too (26299178/26350623 reuse that layout); its pinned original and the full
     # stream/pixel/non-target checks below bind the reviewed banner content.
-    if build not in ("26198171", "26299178", "26350623", "26356887", "26415486", "26509480", "26548517", "26624561", "26706259", "26775569", "26954290", "26999301", "27018064", "27096291"):
+    if build not in ("26198171", "26299178", "26350623", "26356887", "26415486", "26509480", "26548517", "26624561", "26706259", "26775569", "26954290", "26999301", "27018064", "27096291", "27212653"):
         _need(files[targets[1]]["after"] == prior_files[_TARGETS[1]]["after"],
               "relocated banner must reuse reviewed payload bytes")
 
@@ -647,20 +658,37 @@ def _validate_relocated_partial_images(stage: Path, rows: dict, build: str, mapp
         locator = (bundle, item["serialized_file"], path_id)
         _need(locator not in locators, "duplicate relocated image locator")
         locators.add(locator)
-        _need(item.get("source_stream_sha256") == item.get("prior_source_stream_sha256") == record["stream"]["sha256"] and
-              item.get("source_stream_exact_match") is True and
-              item.get("source_pixels_exact_match") is True and item.get("edited_stream_exact_match") is True and
-              all(isinstance(item.get(k), str) and _SHA.fullmatch(item[k]) for k in
-                  ("source_decoded_pixels_sha256", "prior_source_decoded_pixels_sha256",
-                   "edited_stream_sha256", "prior_edited_stream_sha256")) and
-              item["source_decoded_pixels_sha256"] == item["prior_source_decoded_pixels_sha256"] and
-              item["edited_stream_sha256"] == item["prior_edited_stream_sha256"] and
-              item.get("decoded_pixels_sha256") == old["decoded_pixels_sha256"] and
-              _ids(item.get("selected_region_ids"), "relocation selected regions", region=True) ==
-              set(old["selected_region_ids"]) and
-              item.get("outside_edit_pixels_or_nonselected_dxt_blocks_unchanged") is True and
-              item.get("protected_pixels_unchanged") is True,
-              "relocated image stream/pixel preservation failed")
+        updated_banner = _UPDATED_BANNER_BY_BUILD.get(build) if key == _BANNER_ID else None
+        if updated_banner is not None:
+            _need(item.get("source_stream_sha256") == updated_banner["source_stream_sha256"] and
+                  item.get("source_decoded_pixels_sha256") == updated_banner["source_decoded_pixels_sha256"] and
+                  item.get("edited_stream_sha256") == updated_banner["edited_stream_sha256"] and
+                  item.get("decoded_pixels_sha256") == updated_banner["decoded_pixels_sha256"] and
+                  item.get("prior_source_stream_sha256") == record["stream"]["sha256"] and
+                  item.get("source_stream_exact_match") is False and
+                  item.get("source_pixels_exact_match") is False and
+                  item.get("edited_stream_exact_match") is False and
+                  item.get("source_updated_in_build") == build and
+                  _ids(item.get("selected_region_ids"), "relocation selected regions", region=True) ==
+                  set(old["selected_region_ids"]) and
+                  item.get("outside_edit_pixels_or_nonselected_dxt_blocks_unchanged") is True and
+                  item.get("protected_pixels_unchanged") is True,
+                  "relocated image stream/pixel preservation failed")
+        else:
+            _need(item.get("source_stream_sha256") == item.get("prior_source_stream_sha256") == record["stream"]["sha256"] and
+                  item.get("source_stream_exact_match") is True and
+                  item.get("source_pixels_exact_match") is True and item.get("edited_stream_exact_match") is True and
+                  all(isinstance(item.get(k), str) and _SHA.fullmatch(item[k]) for k in
+                      ("source_decoded_pixels_sha256", "prior_source_decoded_pixels_sha256",
+                       "edited_stream_sha256", "prior_edited_stream_sha256")) and
+                  item["source_decoded_pixels_sha256"] == item["prior_source_decoded_pixels_sha256"] and
+                  item["edited_stream_sha256"] == item["prior_edited_stream_sha256"] and
+                  item.get("decoded_pixels_sha256") == old["decoded_pixels_sha256"] and
+                  _ids(item.get("selected_region_ids"), "relocation selected regions", region=True) ==
+                  set(old["selected_region_ids"]) and
+                  item.get("outside_edit_pixels_or_nonselected_dxt_blocks_unchanged") is True and
+                  item.get("protected_pixels_unchanged") is True,
+                  "relocated image stream/pixel preservation failed")
         if key == _BANNER_ID:
             _need(item.get("alpha_unchanged") is True, "relocated banner alpha preservation failed")
     previous.update(source_build=build, evidence_source_build=_BUILD,
