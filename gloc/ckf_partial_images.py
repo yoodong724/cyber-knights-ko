@@ -36,9 +36,17 @@ _UPDATED_BANNER_BY_BUILD = {
         "edited_stream_sha256": "318d1f4da744cb96d3cf8abcb2ece254cf7338f9dbf8101019e9885068a28dbd",
         "decoded_pixels_sha256": "93187fb0ac08ef10927fea28e86029c47e27bd89bf0744ac812b4d2621b478bb",
     },
+    "27275743": {
+        "source_stream_sha256": "06c84e5b8d0576b10ffd66bab3c8170c468eef0e8398ab99ce6d16ca32ff356b",
+        "source_decoded_pixels_sha256": "4ece456d851da42ef88044989be63137f245bf8c9b972d5e1b37d1c7a8f8bed0",
+        "edited_stream_sha256": "318d1f4da744cb96d3cf8abcb2ece254cf7338f9dbf8101019e9885068a28dbd",
+        "decoded_pixels_sha256": "93187fb0ac08ef10927fea28e86029c47e27bd89bf0744ac812b4d2621b478bb",
+        "source_updated_in_build": "27212653",
+    },
 }
 # Exact preservation accounting of the two current image bundles per relocation build.
 RELOCATION_COUNTS = {
+    "27275743": {"selected_texture_streams": 16, "total_objects": 5996, "total_texture_streams": 1955, "unchanged_nonselected_texture_streams": 1939, "unchanged_objects": 5996},
     "27212653": {"selected_texture_streams": 16, "total_objects": 5996, "total_texture_streams": 1955, "unchanged_nonselected_texture_streams": 1939, "unchanged_objects": 5996},
     "27096291": {"selected_texture_streams": 16, "total_objects": 5996, "total_texture_streams": 1955, "unchanged_nonselected_texture_streams": 1939, "unchanged_objects": 5996},
     "27018064": {"selected_texture_streams": 16, "total_objects": 5996, "total_texture_streams": 1955, "unchanged_nonselected_texture_streams": 1939, "unchanged_objects": 5996},
@@ -611,7 +619,7 @@ def _validate_relocated_partial_images(stage: Path, rows: dict, build: str, mapp
     # Earlier relocation builds kept the entire banner bundle byte-identical.
     # 26198171 repacked that bundle too (26299178/26350623 reuse that layout); its pinned original and the full
     # stream/pixel/non-target checks below bind the reviewed banner content.
-    if build not in ("26198171", "26299178", "26350623", "26356887", "26415486", "26509480", "26548517", "26624561", "26706259", "26775569", "26954290", "26999301", "27018064", "27096291", "27212653"):
+    if build not in ("26198171", "26299178", "26350623", "26356887", "26415486", "26509480", "26548517", "26624561", "26706259", "26775569", "26954290", "26999301", "27018064", "27096291", "27212653", "27275743"):
         _need(files[targets[1]]["after"] == prior_files[_TARGETS[1]]["after"],
               "relocated banner must reuse reviewed payload bytes")
 
@@ -668,7 +676,7 @@ def _validate_relocated_partial_images(stage: Path, rows: dict, build: str, mapp
                   item.get("source_stream_exact_match") is False and
                   item.get("source_pixels_exact_match") is False and
                   item.get("edited_stream_exact_match") is False and
-                  item.get("source_updated_in_build") == build and
+                  item.get("source_updated_in_build") == updated_banner.get("source_updated_in_build", build) and
                   _ids(item.get("selected_region_ids"), "relocation selected regions", region=True) ==
                   set(old["selected_region_ids"]) and
                   item.get("outside_edit_pixels_or_nonselected_dxt_blocks_unchanged") is True and
