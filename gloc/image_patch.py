@@ -107,6 +107,7 @@ _TARGETS_BY_BUILD["27212653"] = {
     _PREFIX + "8195f2f3e435edee6ee843686822a3b7.bundle": ("CAB-fbb713bd85569f8101272a4763ea6bc0", "7513947b29ffa893feba30be453c58c37cc2bb21abf63a9ddcf18693a11d2676"),
 }
 _TARGETS_BY_BUILD["27275743"] = dict(_TARGETS_BY_BUILD["27212653"])
+_TARGETS_BY_BUILD["27308830"] = dict(_TARGETS_BY_BUILD["27275743"])
 _CURRENT_IDS = frozenset({
     "ckf-image:10fa5342868340bff4037730a670069c2e6e4eef7bf090150f2780354c248e71",
     "ckf-image:229f9cc082b71e3e35ac8493bc326831a23275e35f8250d1eab95d625da52204",
@@ -214,7 +215,7 @@ def validate_record(record: Mapping, *, source_build: str = "25594089") -> None:
     if not isinstance(record, Mapping):
         raise ImagePatchError("image record must be an object")
     targets = _profile(source_build)
-    if source_build in ("26097464", "26138768", "26151125", "26198171", "26299178", "26350623", "26356887", "26415486", "26509480", "26548517", "26624561", "26706259", "26775569", "26954290", "26999301", "27018064", "27096291", "27212653", "27275743"):
+    if source_build in ("26097464", "26138768", "26151125", "26198171", "26299178", "26350623", "26356887", "26415486", "26509480", "26548517", "26624561", "26706259", "26775569", "26954290", "26999301", "27018064", "27096291", "27212653", "27275743", "27308830"):
         raise ImagePatchError(source_build + " uses historical records through the relocation evidence gate")
     declared_build = record.get("source_build")
     if source_build == "25594089":
