@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 from .ckf_install import (CHINESE, FONT, FONT_26097464, FONT_26097464_PROFILE,
-                          GUARDS, GUARDS_26097464, GUARDS_26138768, GUARDS_26151125, GUARDS_26198171, GUARDS_26299178, GUARDS_26350623, GUARDS_26356887, GUARDS_26415486, GUARDS_26509480, GUARDS_26624561, GUARDS_26706259, GUARDS_26775569, GUARDS_26954290, GUARDS_26999301, GUARDS_27018064, GUARDS_27096291, GUARDS_27212653, GUARDS_27275743, GUARDS_27308830, no_links, disjoint, valid_hash)
+                          GUARDS, GUARDS_26097464, GUARDS_26138768, GUARDS_26151125, GUARDS_26198171, GUARDS_26299178, GUARDS_26350623, GUARDS_26356887, GUARDS_26415486, GUARDS_26509480, GUARDS_26624561, GUARDS_26706259, GUARDS_26775569, GUARDS_26954290, GUARDS_26999301, GUARDS_27018064, GUARDS_27096291, GUARDS_27212653, GUARDS_27275743, GUARDS_27308830, GUARDS_27486358, no_links, disjoint, valid_hash)
 from .image_patch import get_source_profile
 from .ckf_partial_images import EvidenceRoot
 from .util import GlocError, file_hash, read_json, read_jsonl, require_new_output, write_json
@@ -128,6 +128,7 @@ FILE_LORE_27096291_ORIGINAL = '933d7b9ca859b5ebd865f53edffdb5940c935ab5359666c97
 FILE_LORE_27212653_ORIGINAL = '3f7988c3cb944ccadb762ca32976981217d7a82c983eb308c0107b465bbdbe9c'
 FILE_LORE_27275743_ORIGINAL = '6ad6e32266784f46e7af420d382f94e4f34c07afab14c4bed8b86b0bdba295ce'
 FILE_LORE_27308830_ORIGINAL = '672365b3e77643842c279ae4a09b8b5a032bb2b3e47deccfe0146a0c2c640756'
+FILE_LORE_27486358_ORIGINAL = '9b357eaddd39aae474f76652b78b2c0bcb6077fe60d28bae32abefced30a746d'
 UPDATE_27018064_ORIGINALS = {**UPDATE_26954290_ORIGINALS, CHINESE: 'eb79a37fddc3789f4c175810999595c0a3a775334638611b77217a3ae108c64d'}
 # 27096291 retains main font and both image bundles; zh-CN, caption, fallback and resources.assets changed/moved.
 UPDATE_27096291_TARGETS = (
@@ -148,6 +149,7 @@ UPDATE_27212653_ORIGINALS = {**UPDATE_27096291_ORIGINALS, CHINESE: '179199736048
 UPDATE_27275743_ORIGINALS = {**UPDATE_27096291_ORIGINALS, CHINESE: '9a6f580e20f63c3a73f82145fc79edf05d02b1521e008633894e1e724e6e595f'}
 # 27308830 retains zh-CN, main font, caption, fallback and both image bundles; en-US, catalog and resources.assets changed.
 UPDATE_27308830_ORIGINALS = dict(UPDATE_27275743_ORIGINALS)
+UPDATE_27486358_ORIGINALS = {**UPDATE_27308830_ORIGINALS, CHINESE: '69131e4c1a6f34ac52869f0850ad3b011deecea1edda8340b0714cf082b69695'}
 
 
 def file_lore_original(build: str) -> str | None:
@@ -156,16 +158,17 @@ def file_lore_original(build: str) -> str | None:
             '27096291': FILE_LORE_27096291_ORIGINAL,
             '27212653': FILE_LORE_27212653_ORIGINAL,
             '27275743': FILE_LORE_27275743_ORIGINAL,
-            '27308830': FILE_LORE_27308830_ORIGINAL}.get(build)
+            '27308830': FILE_LORE_27308830_ORIGINAL,
+            '27486358': FILE_LORE_27486358_ORIGINAL}.get(build)
 
 
 def file_lore_min_revision(build: str) -> int:
-    return 0 if build in ('27018064', '27096291', '27212653', '27275743', '27308830') else 1
+    return 0 if build in ('27018064', '27096291', '27212653', '27275743', '27308830', '27486358') else 1
 
 
 # Builds whose tutorial image streams are relocated from the released 25964281-rc1
 # evidence instead of reusing old bundle bytes; only that evidence lane permits this.
-RELOCATION_BUILDS = ('26097464', '26138768', '26151125', '26198171', '26299178', '26350623', '26356887', '26415486', '26509480', '26548517', '26624561', '26706259', '26775569', '26954290', '26999301', '27018064', '27096291', '27212653', '27275743', '27308830')
+RELOCATION_BUILDS = ('26097464', '26138768', '26151125', '26198171', '26299178', '26350623', '26356887', '26415486', '26509480', '26548517', '26624561', '26706259', '26775569', '26954290', '26999301', '27018064', '27096291', '27212653', '27275743', '27308830', '27486358')
 # Explicit update profiles.
 UPDATE_BUILDS = ('25889011', '25951469', '25964281', *RELOCATION_BUILDS)
 
@@ -205,7 +208,9 @@ def relocation_profile(build: str) -> dict | None:
             '27275743': {'game_version': '3.0.23', 'targets': UPDATE_27096291_TARGETS,
                          'guards': GUARDS_27275743, 'originals': UPDATE_27275743_ORIGINALS},
             '27308830': {'game_version': '3.0.27', 'targets': UPDATE_27096291_TARGETS,
-                         'guards': GUARDS_27308830, 'originals': UPDATE_27308830_ORIGINALS}}.get(build)
+                         'guards': GUARDS_27308830, 'originals': UPDATE_27308830_ORIGINALS},
+            '27486358': {'game_version': '3.1.7', 'targets': UPDATE_27096291_TARGETS,
+                         'guards': GUARDS_27486358, 'originals': UPDATE_27486358_ORIGINALS}}.get(build)
 
 
 def update_profile(build: str) -> tuple[tuple[str, ...], dict[str, str]] | None:
@@ -232,7 +237,8 @@ def update_profile(build: str) -> tuple[tuple[str, ...], dict[str, str]] | None:
             '27096291': (UPDATE_27096291_TARGETS, GUARDS_27096291),
             '27212653': (UPDATE_27096291_TARGETS, GUARDS_27212653),
             '27275743': (UPDATE_27096291_TARGETS, GUARDS_27275743),
-            '27308830': (UPDATE_27096291_TARGETS, GUARDS_27308830)}.get(build)
+            '27308830': (UPDATE_27096291_TARGETS, GUARDS_27308830),
+            '27486358': (UPDATE_27096291_TARGETS, GUARDS_27486358)}.get(build)
 IMAGE_TARGETS = (
     'CyberKnights_Data/StreamingAssets/aa/StandaloneWindows64/672fb9a7811edcdde218dc5de379c935.bundle',
     'CyberKnights_Data/StreamingAssets/aa/StandaloneWindows64/b50ba8b5464ec4de8ea55b111bbad63a.bundle')
