@@ -1,9 +1,16 @@
 # Cyber Knights: Flashpoint 한글패치
 
-Steam Windows 빌드 **27486358** · 게임 **3.1.7**
+[최신 한글패치 ZIP과 체크섬](https://github.com/yoodong724/cyber-knights-ko/releases/tag/27539754-r2)
 
-[한글패치 ZIP과 체크섬](https://github.com/yoodong724/cyber-knights-ko/releases/tag/27486358)
+Steam Windows **3.1.9** · 빌드 **27539754** · 한글패치 **r2**
 
-1. 게임을 종료하고 기존 패치가 있다면 해당 버전의 `uninstall.cmd`로 제거합니다.
-2. ZIP의 `cyberknights-ko` 폴더를 `CyberKnights.exe` 옆에 풀고 `install.cmd`를 실행합니다.
-3. 게임에서 **한국어**(중국어 간체 대체)를 선택합니다. 패치를 제거하려면 `uninstall.cmd`를 실행합니다.
+3.1.9의 빠른 필터 설정과 설명을 번역했습니다. 제보를 반영해 ‘압박 완화’의 열기 감소량을 고정 수치로 표시하고, 처치 부가 목표는 지정 인원 이상을 처치하면 달성된다는 뜻으로 다듬었습니다. 코드네임 ‘해파리’는 ‘젤리피시’로 통일했습니다.
+
+### 설치와 복구
+
+1. 게임과 Steam을 종료하세요. 기존 패치가 있으면 기존 폴더에서 먼저 복구하세요. 3.1.7은 `uninstall.cmd`, 3.1.9는 `restore.cmd`를 실행한 뒤 기존 패치 폴더를 게임 폴더 밖으로 옮기세요.
+2. 아래 **cyberknights-ko-27539754-r2.zip**을 풀고 `KoreanPatch` 폴더를 `CyberKnights.exe` 옆에 놓으세요. `KoreanPatch\install.cmd`를 실행하세요.
+3. 게임에서 **한국어**를 선택하세요. 중국어 간체 자리를 사용합니다.
+4. 패치를 제거하거나 게임을 업데이트하기 전에 게임과 Steam을 종료하고 `KoreanPatch\restore.cmd`를 실행하세요. 복구 전까지 패치 폴더를 보관하세요.
+
+같은 파일을 바꾸는 모드와 함께 사용하지 마세요. 일부 이미지와 일시 정지 정보에는 영어가 남아 있습니다. 공용 문서와 일부 이미지·자막은 다른 언어에서도 한국어로 보일 수 있습니다.
