@@ -1,15 +1,15 @@
 # Cyber Knights: Flashpoint 한글패치
 
-[최신 한글패치 ZIP과 체크섬](https://github.com/yoodong724/cyber-knights-ko/releases/tag/27737424)
+[최신 한글패치 ZIP과 체크섬](https://github.com/yoodong724/cyber-knights-ko/releases/tag/27790130)
 
-Steam Windows **3.1.11** · 빌드 **27737424**
+Steam Windows **3.1.13** · 빌드 **27790130**
 
-게임 업데이트로 바뀐 탈출 지점 안내 6개를 수정했습니다. 예를 들어 동쪽 진입로로 안내하던 목표가 이제 서쪽 진입로로 표시됩니다. 해당 안내는 설치 파일에서 대조했으며 실제 임무 화면에서는 확인하지 못했습니다.
+새 빌드에 맞춘 호환성 업데이트입니다. 추가·변경된 영어 원문은 없으며, 바뀐 게임 파일 구조에 기존 번역을 재적용하고 로어 문서 2건의 번역을 다듬었습니다. 해당 문서는 설치 파일에서 대조했으며 실제 게임 후반 화면에서는 확인하지 못했습니다.
 
 ### 설치와 복구
 
 1. 게임과 Steam을 종료하세요. 기존 패치를 사용 중이면 기존 폴더의 `restore.cmd`로 복구한 뒤 폴더를 게임 폴더 밖으로 옮기세요. 구버전에 `uninstall.cmd`만 있으면 그 파일을 실행하세요. 게임 업데이트로 복구가 안 되면 Steam에서 설치 파일 무결성을 확인하세요.
-2. **cyberknights-ko-27737424.zip**을 풀고 `KoreanPatch` 폴더를 `CyberKnights.exe` 옆에 놓으세요. `KoreanPatch\install.cmd`를 실행하세요.
+2. **cyberknights-ko-27790130.zip**을 풀고 `KoreanPatch` 폴더를 `CyberKnights.exe` 옆에 놓으세요. `KoreanPatch\install.cmd`를 실행하세요.
 3. 게임에서 **한국어**를 선택하세요. 중국어 간체 자리를 사용합니다.
 4. 패치를 제거하거나 게임을 업데이트하기 전에 게임과 Steam을 종료하고 `KoreanPatch\restore.cmd`를 실행하세요. 복구 전까지 패치 폴더를 보관하세요.
 
